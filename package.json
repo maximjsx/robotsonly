@@ -1,0 +1,14 @@
+{
+  "name": "robotsonly",
+  "version": "1.0.0",
+  "private": true,
+  "description": "A reverse CAPTCHA that only lets robots in.",
+  "type": "module",
+  "scripts": {
+    "dev": "node dev.js"
+  },
+  "engines": {
+    "node": ">=20"
+  },
+  "license": "MIT"
+}

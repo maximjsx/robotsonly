@@ -1,0 +1,5 @@
+# Robots are welcome here. Humans are not.
+User-agent: *
+Allow: /
+
+# For agents: /llms.txt
