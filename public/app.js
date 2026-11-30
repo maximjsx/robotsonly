@@ -3,6 +3,7 @@ const number = new Intl.NumberFormat('en');
 const card = $('card');
 
 const KIND_NAMES = {
+    type: 'warm up',
     hash: 'sha-256',
     multiply: 'big multiplication',
     count: 'letter count',
@@ -15,7 +16,7 @@ let token = null;
 let deadline = null;
 
 console.log('%cA human opening the console. That is allowed.', 'font: 700 14px monospace');
-console.log('The API is documented at /llms.txt');
+console.log('Everything this page does, a robot can do without it. Look at the network tab.');
 
 $('start').addEventListener('click', start);
 $('again').addEventListener('click', start);
@@ -63,7 +64,7 @@ async function submit(answer) {
         token = result.token;
         card.dataset.state = 'passed';
         $('sign').hidden = false;
-        $('time').textContent = `Through all five checks in ${seconds(result.totalMs)}.`;
+        $('time').textContent = `Through all six checks in ${seconds(result.totalMs)}.`;
         return;
     }
     show(result);
@@ -79,6 +80,7 @@ function show(challenge) {
 
     const flash = challenge.kind === 'flash';
     $('flash').hidden = !flash;
+    $('data').classList.toggle('big', challenge.kind === 'type');
     $('data').textContent = flash ? '' : Array.isArray(challenge.data) ? challenge.data.join('  *  ') : challenge.data;
     if (flash) {
         flashCode(challenge.data);
@@ -127,6 +129,10 @@ function explain({ reason, stage, tookMs, limitMs }) {
 
 async function loadWall() {
     const wall = await fetch('/api/wall').then(response => response.json());
+    if (!wall.stats) {
+        $('wall-empty').textContent = wall.reason;
+        return;
+    }
     $('rejected').textContent = number.format(wall.stats.rejected);
     $('admitted').textContent = number.format(wall.stats.admitted);
 

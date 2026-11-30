@@ -1,19 +1,29 @@
-// Local stand-in for Vercel: serves public/ and routes /api/* to the same handlers.
 import { createServer } from 'node:http';
 import { readFile } from 'node:fs/promises';
 import { extname, join, normalize } from 'node:path';
+import * as answer from './routes/answer.js';
+import * as sign from './routes/sign.js';
+import * as start from './routes/start.js';
+import * as wall from './routes/wall.js';
 
 const PORT = Number(process.env.PORT ?? 3000);
 const PUBLIC = join(import.meta.dirname, 'public');
-const TYPES = { '.html': 'text/html', '.css': 'text/css', '.js': 'text/javascript', '.svg': 'image/svg+xml', '.txt': 'text/plain' };
+const ROUTES = { '/api/start': start, '/api/answer': answer, '/api/sign': sign, '/api/wall': wall };
+const TYPES = {
+    '.html': 'text/html; charset=utf-8',
+    '.css': 'text/css; charset=utf-8',
+    '.js': 'text/javascript; charset=utf-8',
+    '.svg': 'image/svg+xml',
+    '.txt': 'text/plain; charset=utf-8',
+};
 
 createServer(async (incoming, outgoing) => {
-    const url = new URL(incoming.url, `http://localhost:${PORT}`);
-    if (url.pathname.startsWith('/api/')) {
-        const module = await import(`./api/${url.pathname.slice(5).replace(/[^a-z]/g, '')}.js`).catch(() => null);
-        const handler = module?.[incoming.method];
+    const url = new URL(incoming.url, 'http://localhost');
+    const route = ROUTES[url.pathname];
+    if (route) {
+        const handler = route[incoming.method];
         if (!handler) {
-            outgoing.writeHead(404).end();
+            outgoing.writeHead(405, { allow: Object.keys(route).join(', ') }).end();
             return;
         }
         const chunks = [];
@@ -22,7 +32,7 @@ createServer(async (incoming, outgoing) => {
         }
         const request = new Request(url, {
             method: incoming.method,
-            headers: { 'x-forwarded-for': incoming.socket.remoteAddress },
+            headers: { 'x-forwarded-for': incoming.headers['x-forwarded-for'] ?? incoming.socket.remoteAddress },
             body: incoming.method === 'POST' ? Buffer.concat(chunks) : undefined,
         });
         const response = await handler(request);
@@ -40,6 +50,6 @@ createServer(async (incoming, outgoing) => {
         outgoing.writeHead(200, { 'content-type': TYPES[extname(path)] ?? 'application/octet-stream' });
         outgoing.end(file);
     } catch {
-        outgoing.writeHead(404).end();
+        outgoing.writeHead(404, { 'content-type': 'text/plain' }).end('404. Not even a robot could find this.');
     }
-}).listen(PORT, () => console.log(`http://localhost:${PORT}`));
+}).listen(PORT, () => console.log(`robotsonly is listening on :${PORT}`));

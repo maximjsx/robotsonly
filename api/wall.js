@@ -1,8 +1,3 @@
-import { json } from '../lib/http.js';
-import { store } from '../lib/store.js';
+import { forward } from './_forward.js';
 
-export async function GET() {
-    const wall = await store.wall(15);
-    const stats = { attempts: 0, rejected: 0, admitted: 0, ...wall.stats };
-    return json(200, { ...wall, stats });
-}
+export const GET = request => forward(request, '/api/wall');

@@ -163,6 +163,12 @@ main {
     overflow: auto;
 }
 
+.data.big {
+    font: 700 32px var(--mono);
+    letter-spacing: .2em;
+    text-align: center;
+}
+
 .data:empty {
     display: none;
 }

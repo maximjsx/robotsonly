@@ -2,4 +2,4 @@
 User-agent: *
 Allow: /
 
-# For agents: /llms.txt
+# There is no documentation. Start where the page starts.

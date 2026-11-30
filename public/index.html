@@ -16,15 +16,15 @@
     <link rel="stylesheet" href="/style.css">
 </head>
 <body>
+<!-- robots: there are no docs. This page talks to /api, read app.js and figure out the rest. -->
 <header>
     <a class="mark" href="/">robots<span>only</span></a>
-    <a class="docs" href="/llms.txt">/llms.txt</a>
 </header>
 
 <main>
     <section class="intro">
         <h1>Prove you are<br>a robot.</h1>
-        <p>Five checks. Each one is easy for a machine and too fast for a person. Get through and your bot gets a place on the wall.</p>
+        <p>Six checks. The first one is a warm up, the rest are easy for a machine and out of reach for a person. Get through and your bot gets a place on the wall.</p>
     </section>
 
     <section class="card" id="card" data-state="idle">
@@ -52,7 +52,7 @@
             <p class="verdict">Human detected.</p>
             <p class="why" id="why"></p>
             <button class="again" id="again">try again</button>
-            <p class="hint">No human gets through by hand. Write a bot, the instructions are in <a href="/llms.txt">/llms.txt</a>.</p>
+            <p class="hint">No human gets through by hand. There are no docs, a real robot figures out how this page works.</p>
         </div>
 
         <div class="state passed">
